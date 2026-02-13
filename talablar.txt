@@ -1,0 +1,117 @@
+Warehouse | Omborxona
+
+Spring Boot
+Spring Security (JWT)
+JPA / Hibernate
+PostgreSQL
+Lombok
+
+Rollar : ADMIN, MANAGER, WORKER
+
+ADMIN
+- User larni CRUD
+- Category larni CRUD
+- Supplier CRUD
+
+MANAGER
+- Product CRUD
+- Stock kirim va chiqim qiladi
+
+WORKER
+- Product list ko‘radi
+- Stock kirim/chiqim qo‘shadi
+
+Entitylar
+
+BaseEntity( id, createdDate, visible)
+Profile ( name, surname, phone, password, role (ADMIN, MANAGER, WORKER), status (ACTIVE, BLOCKED))
+Category (name )
+Supplier ( name, phone, address)
+Product ( name, categoryId, supplierId, price, quantity ( nechtaligi ))
+StockTransaction ( productId, type (IN, OUT), quantity ( nechtaligi ), createdBy ( profileId ))
+
+APIs
+
+1. Auth
+Register
+POST /auth/register
+
+Login
+POST /auth/login (JWT token qaytariladi)
+
+2. Profile
+ADMIN only
+
+Create user
+POST /profile
+
+User list (pagination)
+GET /profile? Page=1&size=10
+
+User filter
+GET /profile/filter | Filterlar (name, role, status, createdDate)
+
+3. Category
+Create
+POST /category
+
+Update
+PUT /category/{id}
+
+Delete
+DELETE /category/{id}
+
+List
+GET /category
+
+4. Supplier
+Create
+POST /supplier
+
+List
+GET /supplier
+
+Update
+PUT /supplier/{id}
+
+Delete
+DELETE /supplier/{id}
+
+8. Product
+Create product (MANAGER)
+POST /product
+
+Update product
+PUT /product/{id}
+
+Delete product
+DELETE /product/{id}
+
+Product list (pagination)
+
+GET /product?page=1&size=10
+
+Product filter
+GET /product/filter | Filterlar: ( name, categoryId, supplierId, priceFrom, priceTo, quantityFrom, quantityTo)
+
+9. Stock
+Stock kirim
+POST /stock/in
+Request: ( productid, quantity)
+
+Stock chiqim
+POST /stock/out
+
+Transaction history
+GET /stock/history | Filterlar: (productid, type, createdDateFrom, createdDateTo)
+
+Majburiyatlar
+Product quantity manfiy bo‘lmasligi kerak.
+Stock chiqimda quantity yetarli bo‘lmasa error qaytishi kerak.
+Category yoki Supplier o‘chirilsa, agar product bog‘langan bo‘lsa o‘chirilmasin.
+Har stock o‘zgarishi transaction tarixiga yozilishi shart.
+
+Profile list
+Product list
+Transaction history
+
