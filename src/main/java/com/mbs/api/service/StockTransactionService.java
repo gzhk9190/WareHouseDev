@@ -49,6 +49,7 @@ public class StockTransactionService {
         output.setCreatedBy(EntityDetails.getId());
         return StockTransactionResponseDTO.toDTO(stockTransactionRepository.save(output));
     }
+
     public List<StockTransactionResponseDTO> his() {
         return stockTransactionRepository.getAllByVisibleIsTrue().stream().map(StockTransactionResponseDTO::toDTO).toList();
     }

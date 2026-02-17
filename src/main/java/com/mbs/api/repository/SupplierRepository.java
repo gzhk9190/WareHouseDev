@@ -15,7 +15,7 @@ public interface SupplierRepository extends JpaRepository<SupplierEntity, String
 
     @Modifying
     @Transactional
-    @Query("update from SupplierEntity set visible = ?2 where id=?2")
+    @Query("update SupplierEntity set visible = ?2 where id = ?1")
     void updateStatus(String id, boolean b);
 
     List<SupplierEntity> getAllByVisibleIsTrue();

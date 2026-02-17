@@ -53,21 +53,43 @@ public class ProfileService {
         Specification<ProfileEntity> specification = ((root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
+            // 1. Faqat ko'rinadiganlarini olish (visible = true)
             predicates.add(cb.equal(root.get("visible"), true));
             query.distinct(true);
 
-            if (Objects.nonNull(dto.getTitle())) {
+            // 2. Ism yoki Familiya bo'yicha qidiruv (dto.getTitle() dan foydalanib)
+            if (Objects.nonNull(dto.getTitle()) && !dto.getTitle().isBlank()) {
                 String pattern = "%" + dto.getTitle().toLowerCase() + "%";
                 Predicate name = cb.like(cb.lower(root.get("name")), pattern);
                 Predicate surname = cb.like(cb.lower(root.get("surname")), pattern);
-
                 predicates.add(cb.or(name, surname));
             }
-            log.warn("Qoganini qilishni bilmiman");
+
+            // 3. Telefon raqami bo'yicha aniq qidiruv
+            if (Objects.nonNull(dto.getPhone()) && !dto.getPhone().isBlank()) {
+                predicates.add(cb.equal(root.get("phone"), dto.getPhone()));
+            }
+
+            // 4. Rol bo'yicha qidiruv
+            if (Objects.nonNull(dto.getRole())) {
+                predicates.add(cb.equal(root.get("role"), dto.getRole()));
+            }
+
+            // 5. Yaratilgan vaqt oralig'i (created_date_from)
+            if (Objects.nonNull(dto.getCreated_date_from())) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("createdDate"), dto.getCreated_date_from()));
+            }
+
+            // 6. Yaratilgan vaqt oralig'i (created_date_to)
+            if (Objects.nonNull(dto.getCreated_date_to())) {
+                predicates.add(cb.lessThanOrEqualTo(root.get("createdDate"), dto.getCreated_date_to()));
+            }
+
             return cb.and(predicates.toArray(new Predicate[0]));
         });
 
-        Page<ProfileEntity> list = repository.findAllByVisibleIsTrue(specification, pageable);
+        // Repository da findAll(specification, pageable) ishlatamiz
+        Page<ProfileEntity> list = repository.findAll(specification, pageable);
 
         return ApiResponse.success(list.map(ProfileResponseDTO::toDTO));
     }

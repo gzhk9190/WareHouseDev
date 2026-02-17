@@ -4,7 +4,7 @@ import com.mbs.api.dto.request.ProductRequestDTO;
 import com.mbs.api.dto.request.filter.ProductFilterRequestDTO;
 import com.mbs.api.dto.responce.ApiResponse;
 import com.mbs.api.dto.responce.ProductResponseDTO;
-import com.mbs.api.dto.responce.ProfileResponseDTO;
+import com.mbs.api.dto.responce.ProductResponseDTO;
 import com.mbs.api.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -65,7 +65,7 @@ public class ProductController {
     @PreAuthorize(value = "hasRole('ROLE_MANAGER')")
     @PostMapping("/filter/{page}/{size}")
     @Operation(summary = "Filtr va Sahifalash", description = "Mahsulotlarni turli parametrlar bo'yicha qidirish va sahifalarga bo'lib olish")
-    public ApiResponse<Page<ProfileResponseDTO>> filter(
+    public ApiResponse<Page<ProductResponseDTO>> filter(
             @RequestBody ProductFilterRequestDTO dto,
             @Parameter(description = "Sahifa raqami (0 dan boshlanadi)") @PathVariable String page,
             @Parameter(description = "Har bir sahifadagi elementlar soni") @PathVariable String size) {
@@ -75,7 +75,7 @@ public class ProductController {
     @PreAuthorize(value = "hasRole('ROLE_MANAGER')")
     @GetMapping("/pagination")
     @Operation(summary = "Standart Pagination", description = "Spring Data Pageable yordamida mahsulotlarni olish")
-    public ApiResponse<Page<ProfileResponseDTO>> getPaginationList(Pageable pageable) {
+    public ApiResponse<Page<ProductResponseDTO>> getPaginationList(Pageable pageable) {
         return ApiResponse.success(service.pagination(pageable));
     }
 }

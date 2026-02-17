@@ -18,9 +18,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
-
 
 @Configuration
 @EnableWebSecurity
@@ -31,9 +30,11 @@ public class SpringConfig {
     private final UserDetailsService userDetailsService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public String[] WHITE_LIST = {
+    // To'g'irlangan yo'llar (o'rtadagi .html olib tashlandi)
+    public static final String[] WHITE_LIST = {
             "/api/v1/auth/login",
-            "/api/v1/auth/registration"
+            "/api/v1/auth/registration",
+            "/api/v1/auth/verification"
     };
 
     @Bean
@@ -45,53 +46,35 @@ public class SpringConfig {
     }
 
     @Bean
-    public Random random() {
-        return new Random();
-    }
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .csrf(AbstractHttpConfigurer::disable) // CSRF ni o'chirish (POST so'rovlar uchun shart)
+                .cors(cors -> {
+                    CorsConfiguration configuration = new CorsConfiguration();
+                    configuration.setAllowedOriginPatterns(List.of("*"));
+                    configuration.setAllowedMethods(List.of("*"));
+                    configuration.setAllowedHeaders(List.of("*"));
+                    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+                    source.registerCorsConfiguration("/**", configuration);
+                    cors.configurationSource(source);
+                })
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(WHITE_LIST).permitAll() // Ochiq yo'llar
+                        .anyRequest().authenticated() // Qolgan hamma joyga login kerak
+                )
+                // JWT filterni UsernamePasswordAuthenticationFilter dan oldin qo'shish
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
-        try {
-            http.authorizeHttpRequests(auth -> {
-                auth.
-                        requestMatchers(WHITE_LIST).permitAll()
-                        .anyRequest().authenticated();
-            }).addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-
-//        http.httpBasic(Customizer.withDefaults());
-        try {
-            http.csrf(AbstractHttpConfigurer::disable);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        try {
-            http.cors(httpSecurityCorsConfigurer -> {
-                CorsConfiguration configuration = new CorsConfiguration();
-                configuration.setAllowedOriginPatterns(Arrays.asList("*"));
-                configuration.setAllowedMethods(Arrays.asList("*"));
-                configuration.setAllowedHeaders(Arrays.asList("*"));
-
-                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-                source.registerCorsConfiguration("/**", configuration);
-                httpSecurityCorsConfigurer.configurationSource(source);
-            });
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-
-
-        try {
-            return http.build();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        return http.build();
     }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public Random random() {
+        return new Random();
     }
 }

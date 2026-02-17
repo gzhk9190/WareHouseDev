@@ -1,6 +1,5 @@
 package com.mbs.api.repository;
 
-import com.mbs.api.dto.responce.CategoryResponseDTO;
 import com.mbs.api.entity.CategoryEntity;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -14,7 +13,7 @@ public interface CategoryRepository extends JpaRepository<CategoryEntity, String
 
     @Transactional
     @Modifying
-    @Query("update from CategoryEntity set visible = ?2 where id =?1")
+    @Query("update CategoryEntity set visible = ?2 where id =?1")
     void updateStatus(String id, boolean b);
 
     List<CategoryEntity> getAllByVisibleIsTrue();

@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 @ToString
 public class ProfileResponseDTO extends ProfileRequestDTO {
     String id;
+    String token;
     Boolean visible;
     LocalDateTime createdDate;
 
@@ -31,4 +32,5 @@ public class ProfileResponseDTO extends ProfileRequestDTO {
         profileResponseDTO.setStatus(profileEntity.getStatus());
         return profileResponseDTO;
     }
+
 }

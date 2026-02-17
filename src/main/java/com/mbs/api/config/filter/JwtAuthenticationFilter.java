@@ -18,12 +18,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-/**
- * @author 'A'zam Suhbatillayev' on 15.12.2025
- * @project KUN_UZ
- * @contact @AzamSuhbatillayev
- */
-
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 

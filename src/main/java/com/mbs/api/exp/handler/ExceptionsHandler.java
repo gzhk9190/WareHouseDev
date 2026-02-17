@@ -1,17 +1,13 @@
 package com.mbs.api.exp.handler;
 
-import kun.uz.dto.response.ApiResponse;
+
+import com.mbs.api.dto.responce.ApiResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 
-/**
- * @author 'Mukhtarov Sarvarbek' on 01.02.2024
- * @project tdtu_call_centre
- * @contact @sarvargo
- */
 @ControllerAdvice
 public class ExceptionsHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)

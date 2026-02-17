@@ -15,7 +15,11 @@ import java.util.Objects;
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
     @Autowired
-    private ProfileRepository profileRepository;
+    private final ProfileRepository profileRepository;
+
+    public CustomUserDetailsService(ProfileRepository profileRepository) {
+        this.profileRepository = profileRepository;
+    }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -28,9 +32,5 @@ public class CustomUserDetailsService implements UserDetailsService {
         user.setLogin(entity.getPhone());
         user.setRole(entity.getRole());
         return user;
-    }
-
-    public String getId() {
-
     }
 }

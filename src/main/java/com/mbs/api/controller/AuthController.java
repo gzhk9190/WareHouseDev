@@ -1,5 +1,6 @@
 package com.mbs.api.controller;
 
+import com.mbs.api.dto.request.auth.AuthRequestDTO;
 import com.mbs.api.dto.request.auth.RegistrationRequestDTO;
 import com.mbs.api.dto.responce.ApiResponse;
 import com.mbs.api.service.AuthService;
@@ -17,9 +18,12 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     @Autowired
-    private AuthService authService;
+    private final AuthService authService;
 
-    @PreAuthorize(value = "hasRole('ROLE_USER')")
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
+
     @PostMapping("/registration")
     @Operation(summary = "Yangi foydalanuvchini ro'yxatdan o'tkazish",
             description = "Faqat ROLE_USER huquqiga ega foydalanuvchilar yangi foydalanuvchi qo'shishi mumkin")
@@ -39,7 +43,7 @@ public class AuthController {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Muvaffaqiyatli kirish"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Login yoki parol noto'g'ri")
     })
-    public ResponseEntity<?> login(@RequestBody RegistrationRequestDTO dto) {
+    public ResponseEntity<?> login(@RequestBody AuthRequestDTO dto) {
         return ResponseEntity.ok(authService.login(dto));
     }
 }

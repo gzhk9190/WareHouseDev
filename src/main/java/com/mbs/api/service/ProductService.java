@@ -4,16 +4,14 @@ import com.mbs.api.dto.request.ProductRequestDTO;
 import com.mbs.api.dto.request.filter.ProductFilterRequestDTO;
 import com.mbs.api.dto.responce.ApiResponse;
 import com.mbs.api.dto.responce.ProductResponseDTO;
-import com.mbs.api.dto.responce.ProfileResponseDTO;
 import com.mbs.api.entity.ProductEntity;
-import com.mbs.api.entity.ProfileEntity;
 import com.mbs.api.exp.AppBadRequestException;
 import com.mbs.api.exp.ItemNotFoundException;
 import com.mbs.api.repository.ProductRepository;
 import com.mbs.api.validation.ProductValidation;
 import jakarta.persistence.criteria.Predicate;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -23,17 +21,23 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class ProductService {
     private final ProductRepository repository;
-
     private final SupplierService supplierService;
-
     private final CategoryService categoryService;
 
+    // @RequiredArgsConstructor o'rniga qo'lda konstruktor yozamiz
+    public ProductService(ProductRepository repository,
+                          @Lazy SupplierService supplierService,
+                          @Lazy CategoryService categoryService) {
+        this.repository = repository;
+        this.supplierService = supplierService;
+        this.categoryService = categoryService;
+    }
+
+    // ... qolgan metodlar o'zgarishsiz qoladi ...
     public ProductResponseDTO create(ProductRequestDTO dto) {
         ProductValidation.isValid(dto);
 
@@ -101,32 +105,59 @@ public class ProductService {
         return repository.getAllByVisibleIsTrue().stream().map(ProductResponseDTO::toDTO).toList();
     }
 
-    public Page<ProfileResponseDTO> pagination(Pageable pageRequest) {
-        return repository.findAllByVisibleIsTrue(pageRequest).map(ProfileResponseDTO::toDTO);
+    public Page<ProductResponseDTO> pagination(Pageable pageRequest) {
+        return repository.findAllByVisibleIsTrue(pageRequest).map(ProductResponseDTO::toDTO);
     }
 
-    public ApiResponse<Page<ProfileResponseDTO>> filter(ProductFilterRequestDTO dto, int page, int size) {
+    public ApiResponse<Page<ProductResponseDTO>> filter(ProductFilterRequestDTO dto, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
-        Specification<ProfileEntity> specification = ((root, query, cb) -> {
+        Specification<ProductEntity> specification = ((root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
+            // 1. Faqat ko'rinadiganlarini olish
             predicates.add(cb.equal(root.get("visible"), true));
             query.distinct(true);
 
+            // 2. Ism bo'yicha qidiruv (LIKE)
             if (Objects.nonNull(dto.getName())) {
                 String pattern = "%" + dto.getName().toLowerCase() + "%";
-                Predicate name = cb.like(cb.lower(root.get("name")), pattern);
-                Predicate surname = cb.like(cb.lower(root.get("surname")), pattern);
-
-                predicates.add(cb.or(name, surname));
+                predicates.add(cb.like(cb.lower(root.get("name")), pattern));
             }
-            log.warn("Qoganini qilishni bilmiman");
+
+            // 3. CategoryId bo'yicha qidiruv (EQUAL)
+            if (Objects.nonNull(dto.getCategoryId())) {
+                predicates.add(cb.equal(root.get("categoryId"), dto.getCategoryId()));
+            }
+
+            // 4. SupplierId bo'yicha qidiruv (EQUAL)
+            if (Objects.nonNull(dto.getSupplierId())) {
+                predicates.add(cb.equal(root.get("supplierId"), dto.getSupplierId()));
+            }
+
+            // 5. Narx oralig'i bo'yicha qidiruv (>= va <=)
+            if (Objects.nonNull(dto.getPriceFrom())) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("price"), dto.getPriceFrom()));
+            }
+            if (Objects.nonNull(dto.getPriceTo())) {
+                predicates.add(cb.lessThanOrEqualTo(root.get("price"), dto.getPriceTo()));
+            }
+
+            // 6. Miqdor oralig'i bo'yicha qidiruv (>= va <=)
+            if (Objects.nonNull(dto.getQuantityFrom())) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("quantity"), dto.getQuantityFrom()));
+            }
+            if (Objects.nonNull(dto.getQuantityTo())) {
+                predicates.add(cb.lessThanOrEqualTo(root.get("quantity"), dto.getQuantityTo()));
+            }
+
             return cb.and(predicates.toArray(new Predicate[0]));
         });
 
-        Page<ProfileEntity> list = repository.findAllByVisibleIsTrue(specification, pageable);
+        // Repository metodini ProductEntity turiga o'zgartiring
+        Page<ProductEntity> list = repository.findAllByVisibleIsTrue(specification, pageable);
 
-        return ApiResponse.success(list.map(ProfileResponseDTO::toDTO));
+        // DTO turini ProductResponseDTO ga o'zgartiring
+        return ApiResponse.success(list.map(ProductResponseDTO::toDTO));
     }
 
     public ProductEntity getProductByCategoryId(String id) {

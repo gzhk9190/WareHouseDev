@@ -21,8 +21,6 @@ public class CustomUserDetails implements UserDetails {
     String login;
     ProfileRole role;
 
-
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority(role.name()));
