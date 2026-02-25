@@ -7,10 +7,10 @@ POST http://localhost:8080/api/v1/auth/registration
 Content-Type: application/json
 
 {
-  "name": "Ali",
-  "surname": "Valiyev",
-  "phone": "+12131321",
-  "password": "gzhk9190"
+  "name": "Hechkim",
+  "surname": "No aniq",
+  "phone": "+00000000",
+  "password": "oooo0000"
 }
 
 ###  AUTHENTIFIACTION
@@ -18,6 +18,6 @@ POST http://localhost:8080/api/v1/auth/login
 Content-Type: application/json
 
 {
-  "phone": "+99899955888",
-  "password": "gzhk9090"
+  "phone": "+00000000",
+  "password": "oooo0000"
 }
